@@ -1,0 +1,41 @@
+# ─── Core Framework ───────────────────────────────
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-dotenv==1.1.0
+pydantic==2.11.1
+pydantic-settings==2.8.1
+
+# ─── LLM (free tiers) ────────────────────────────
+groq==0.25.0
+google-generativeai==0.8.5
+langchain-core==0.3.51
+langchain-groq==0.3.2
+langchain-google-genai==2.1.4
+
+# ─── Database ─────────────────────────────────────
+supabase==2.13.0
+
+# ─── Data Ingestion & Parsing ─────────────────────
+httpx==0.28.1
+aiohttp==3.11.16
+beautifulsoup4==4.13.3
+lxml==5.3.1
+feedparser==6.0.11
+
+# ─── Data Analysis & Backtesting ──────────────────
+pandas==2.2.3
+numpy==2.2.4
+
+# ─── Scheduling (in-process, no Celery needed) ────
+apscheduler==3.11.0
+
+# ─── Delivery ─────────────────────────────────────
+python-telegram-bot==22.0
+
+# ─── Utilities ────────────────────────────────────
+python-json-logger==3.3.0
+tenacity==9.1.2
+
+# ─── Testing ──────────────────────────────────────
+pytest==8.3.5
+pytest-asyncio==0.26.0
