@@ -11,46 +11,38 @@ from api.utils.llm import get_llm_response
 logger = logging.getLogger(__name__)
 
 # Tier 1: Alias table — common names → NSE symbol
-# This is the most critical data asset. Seed with top companies, grow over time.
-ENTITY_ALIASES = {
-    # Tata group
-    "tata consultancy": "TCS", "tcs": "TCS", "tata tech": "TATATECH",
-    "tata motors": "TATAMOTORS", "tata steel": "TATASTEEL",
-    "tata power": "TATAPOWER", "tata chemicals": "TATACHEM",
-    "tata consumer": "TATACONSUM", "tata elxsi": "TATAELXSI",
-    # Reliance group
-    "reliance": "RELIANCE", "reliance industries": "RELIANCE",
-    "jio": "RELIANCE", "jio financial": "JIOFIN",
-    # Infosys
-    "infosys": "INFY", "infy": "INFY",
-    # HDFC
-    "hdfc bank": "HDFCBANK", "hdfc": "HDFCBANK",
-    "hdfc life": "HDFCLIFE", "hdfc amc": "HDFCAMC",
-    # ICICI
-    "icici bank": "ICICIBANK", "icici": "ICICIBANK",
-    "icici prudential": "ICICIPRULI", "icici lombard": "ICICIGI",
-    # Adani
-    "adani enterprises": "ADANIENT", "adani ports": "ADANIPORTS",
-    "adani green": "ADANIGREEN", "adani power": "ADANIPOWER",
-    # Others
-    "wipro": "WIPRO", "hcl tech": "HCLTECH", "hcl technologies": "HCLTECH",
-    "bharti airtel": "BHARTIARTL", "airtel": "BHARTIARTL",
-    "asian paints": "ASIANPAINT", "maruti": "MARUTI", "maruti suzuki": "MARUTI",
-    "sun pharma": "SUNPHARMA", "bajaj finance": "BAJFINANCE",
-    "bajaj finserv": "BAJAJFINSV", "kotak": "KOTAKBANK", "kotak mahindra": "KOTAKBANK",
-    "itc": "ITC", "sbi": "SBIN", "state bank": "SBIN",
-    "axis bank": "AXISBANK", "l&t": "LT", "larsen": "LT",
-    # Hindi aliases
-    "रिलायंस": "RELIANCE", "टाटा मोटर्स": "TATAMOTORS",
-    "टाटा स्टील": "TATASTEEL", "इंफोसिस": "INFY",
-    "एचडीएफसी": "HDFCBANK", "एसबीआई": "SBIN",
-}
+# Built from the comprehensive seed script (96 companies, 500+ aliases)
+try:
+    from scripts.seed_entities import build_alias_table
+    ENTITY_ALIASES = build_alias_table()
+except ImportError:
+    # Fallback if seed script not importable
+    ENTITY_ALIASES = {
+        "tcs": "TCS", "tata consultancy": "TCS",
+        "reliance": "RELIANCE", "reliance industries": "RELIANCE", "jio": "RELIANCE",
+        "jio financial": "JIOFIN", "infosys": "INFY", "infy": "INFY",
+        "hdfc bank": "HDFCBANK", "hdfc": "HDFCBANK",
+        "sbi": "SBIN", "state bank": "SBIN",
+        "airtel": "BHARTIARTL", "l&t": "LT",
+        "adani enterprises": "ADANIENT",
+        "tata motors": "TATAMOTORS", "tata steel": "TATASTEEL",
+        "रिलायंस": "RELIANCE", "टाटा मोटर्स": "TATAMOTORS",
+        "टाटा स्टील": "TATASTEEL", "इंफोसिस": "INFY",
+        "एचडीएफसी": "HDFCBANK", "एसबीआई": "SBIN",
+    }
 
 
 def resolve_entity_tier1(text: str) -> Optional[str]:
     """Tier 1: Exact alias match (fastest, highest confidence)."""
+    if not text or not text.strip():
+        return None
     text_lower = text.lower().strip()
-    return ENTITY_ALIASES.get(text_lower)
+    # Try exact match first
+    result = ENTITY_ALIASES.get(text_lower)
+    if result:
+        return result
+    # Try original text (for Hindi which doesn't need lowercasing)
+    return ENTITY_ALIASES.get(text.strip())
 
 
 async def resolve_entity_tier2(text: str, context: str) -> Optional[dict]:

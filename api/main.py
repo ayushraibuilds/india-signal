@@ -45,8 +45,19 @@ async def lifespan(app: FastAPI):
         replace_existing=True,
     )
 
+    # Schedule outcome tracking at 4:30 PM IST (after market close)
+    from api.analysis.outcome_tracker import track_signal_outcomes
+    scheduler.add_job(
+        track_signal_outcomes,
+        "cron",
+        hour=16, minute=30,
+        timezone="Asia/Kolkata",
+        id="outcome_tracker",
+        replace_existing=True,
+    )
+
     scheduler.start()
-    logger.info("🚀 IndiaSignal started — ingestion every %d min, delivery at 6:30 PM IST",
+    logger.info("🚀 IndiaSignal started — ingestion every %d min, delivery 6:30 PM, tracking 4:30 PM IST",
                 settings.ingestion_interval_minutes)
     yield
 
@@ -57,7 +68,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="IndiaSignal",
     description="AI-powered quantitative signal generator for Indian equity markets",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
